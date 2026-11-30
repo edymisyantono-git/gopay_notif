@@ -32,8 +32,25 @@ Status: belum dibuat. Hanya spesifikasi. Dilanjutkan di laptop pribadi.
   Layar utama = daftar log + status izin + tombol tes suara.
 - Foreground service dengan notifikasi permanen supaya tidak dimatikan sistem.
   `RECEIVE_BOOT_COMPLETED` agar menyala lagi setelah HP restart.
-- Volume: pakai `AudioAttributes.USAGE_ASSISTANCE_SONIFICATION` / stream media supaya terdengar jelas.
+- Volume: putar di stream **media** (`AudioAttributes.USAGE_MEDIA`), bukan stream notifikasi,
+  supaya mode senyap/getar tidak membisukan suara. Volume media harus tetap naik.
 - Cek ketersediaan suara TTS Indonesia. Kalau tidak ada, arahkan install data suara Google TTS.
+
+## Suara saat layar terkunci
+Harus tetap berbunyi saat layar mati/terkunci. Listener dan TTS jalan di service, tidak butuh layar.
+- Inisialisasi TextToSpeech sejak service mulai, bukan saat notifikasi datang. Kalau TTS belum siap,
+  masukkan ke antrean dan ucapkan begitu `onInit` sukses.
+- Foreground service + pengecualian optimasi baterai untuk aplikasi ini **dan** untuk GoPay Merchant
+  (kalau GoPay Merchant ditidurkan, notifikasinya sendiri terlambat dan di luar kendali kita).
+- Mode Jangan Ganggu bisa memblokir; sebutkan di layar persiapan.
+
+## Kriteria uji (wajib lulus sebelum dipakai kasir)
+1. Layar menyala, aplikasi terbuka: bayar Rp1.000, suara keluar dan masuk log.
+2. Layar terkunci 1 menit: bayar, suara keluar.
+3. Layar terkunci > 30 menit (Doze aktif): bayar, suara keluar.
+4. HP mode senyap/getar: bayar, suara tetap keluar (stream media).
+5. HP di-restart, tanpa membuka aplikasi: bayar, suara keluar.
+6. Notifikasi yang sama tidak diucapkan dua kali.
 
 ## Catatan pemasangan di HP kasir
 - Disebar sebagai APK (sideload), bukan Play Store.
