@@ -23,7 +23,8 @@ Status: belum dibuat. Hanya spesifikasi. Dilanjutkan di laptop pribadi.
 - Filter: paket == GoPay Merchant DAN judul mengandung "Pembayaran" dan "diterima".
 - Parse isi dengan regex, contoh: `Rp\s?([\d.]+)\s+di\s+(.+?)\.?$`
   Nominal: buang titik ribuan, lalu parse ke Long.
-- Ucapan: `TextToSpeech` locale `id-ID`. Contoh: "Pembayaran diterima, tujuh ribu rupiah".
+- Ucapan: `TextToSpeech` locale `id-ID`. Contoh: "Pembayaran diterima, tujuh ribu rupiah. Terima kasih."
+  Selalu akhiri dengan "Terima kasih." (juga pada versi tanpa nominal).
   Perlu fungsi angka -> kata Indonesia (puluhan, ratusan, ribu, juta; "seribu" bukan "satu ribu";
   "seratus" bukan "satu ratus"). Beri unit test.
 - Dedup: notifikasi bisa terkirim ulang (update/grup). Kunci dedup = `sbn.key` + `postTime`
@@ -65,5 +66,5 @@ Harus tetap berbunyi saat layar mati/terkunci. Listener dan TTS jalan di service
 
 ## Risiko
 - Teks notifikasi bisa berubah saat GoPay Merchant diperbarui. Jangan crash kalau regex gagal:
-  catat mentahnya di log dan ucapkan "Pembayaran diterima" tanpa nominal.
+  catat mentahnya di log dan ucapkan "Pembayaran diterima. Terima kasih." tanpa nominal.
 - Notifikasi untuk QRIS dinamis / jenis pembayaran lain bisa beda judul. Cek dengan contoh nyata.
