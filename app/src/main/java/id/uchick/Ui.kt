@@ -371,7 +371,9 @@ fun TopBar(title: String, action: String?, onAction: () -> Unit) {
         Text(
             title, modifier = Modifier.weight(1f),
             style = TextStyle(brush = Palette.goldBrush, fontSize = 24.sp, fontFamily = Serif, fontWeight = FontWeight.Bold),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
+        ConnectionBadge(Modifier.padding(horizontal = 8.dp))
         if (action != null) {
             Box(
                 Modifier

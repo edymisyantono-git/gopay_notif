@@ -238,7 +238,10 @@ private fun ColumnScope.CartView(
             color = Palette.Amber, fontSize = 13.sp, lineHeight = 17.sp,
         )
     }
-    SyncStatusLine()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ConnectionBadge()
+        Box(Modifier.weight(1f)) { SyncStatusLine() }
+    }
     if (menu.sections().isEmpty()) {
         Text("Belum ada menu aktif.", color = Palette.Muted, fontSize = 15.sp)
         SecondaryButton("Atur menu (owner)", Modifier.fillMaxWidth().heightIn(min = 56.dp), onClick = onOpenMenu)

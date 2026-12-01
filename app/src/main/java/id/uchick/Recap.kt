@@ -14,13 +14,22 @@ data class RecapResult(
     val start: Long,
     /** Local midnight after the last day (exclusive). */
     val endExclusive: Long,
+    /** Revenue = [qris] + [tunai]. */
     val total: Long,
+    /** GoPay payments + paid cash orders. */
     val count: Int,
-    /** Only days with at least one payment, newest first. */
+    /** Only days with at least one transaction, newest first. */
     val days: List<DayTotal>,
-    /** Every payment in the range, newest first (for the detail list in the shared text). */
+    /** Every GoPay payment in the range, newest first (for the detail list in the shared text). */
     val payments: List<Payment> = emptyList(),
-)
+    /** Paid POS cash orders in the range, newest first. */
+    val cashOrders: List<Order> = emptyList(),
+) {
+    /** QRIS = every GoPay payment notification (POS QRIS orders are already among them). */
+    val qris: Long get() = payments.sumOf { it.amount ?: 0L }
+    /** Tunai = paid POS cash orders. */
+    val tunai: Long get() = cashOrders.sumOf { it.total }
+}
 
 /**
  * Date-range recap over the payment log. Pure JVM (java.util only, no Android APIs), so it is
@@ -47,23 +56,39 @@ object Recap {
         cal(startOfDay(time, tz), tz).apply { add(Calendar.DAY_OF_MONTH, days) }.timeInMillis
 
     /**
-     * Totals for the payments from the start of [firstDay]'s day to the end of [lastDay]'s day.
-     * Both arguments may be any instant within the day; they are swapped if given in reverse.
+     * Revenue from the start of [firstDay]'s day to the end of [lastDay]'s day: GoPay payments
+     * (QRIS) plus paid POS cash [orders] (Tunai). QRIS POS orders are not added separately — their
+     * money already arrives as a GoPay payment. Both day arguments may be any instant within the
+     * day; they are swapped if given in reverse.
      */
     fun compute(
         payments: List<Payment>,
         firstDay: Long,
         lastDay: Long,
         tz: TimeZone = TimeZone.getDefault(),
+        orders: List<Order> = emptyList(),
     ): RecapResult {
         val start = startOfDay(minOf(firstDay, lastDay), tz)
         val end = addDays(maxOf(firstDay, lastDay), 1, tz)
         val inRange = payments.filter { it.time in start until end }
-        val days = inRange
-            .groupBy { startOfDay(it.time, tz) }
-            .map { (day, list) -> DayTotal(day, list.size, list.sumOf { it.amount ?: 0L }) }
+        val cash = orders.filter {
+            it.method == PayMethod.TUNAI && it.status.isPaid && it.paidAt != null && it.paidAt in start until end
+        }
+        // (day, count, amount) for every transaction of either kind.
+        val events = inRange.map { Triple(startOfDay(it.time, tz), 1, it.amount ?: 0L) } +
+            cash.map { Triple(startOfDay(it.paidAt!!, tz), 1, it.total) }
+        val days = events
+            .groupBy { it.first }
+            .map { (day, list) -> DayTotal(day, list.size, list.sumOf { it.third }) }
             .sortedByDescending { it.dayStart }
-        return RecapResult(start, end, inRange.sumOf { it.amount ?: 0L }, inRange.size, days, inRange.sortedByDescending { it.time })
+        return RecapResult(
+            start, end,
+            total = inRange.sumOf { it.amount ?: 0L } + cash.sumOf { it.total },
+            count = inRange.size + cash.size,
+            days = days,
+            payments = inRange.sortedByDescending { it.time },
+            cashOrders = cash.sortedByDescending { it.paidAt },
+        )
     }
 
     /** (first day, last day) as local midnights for a quick-pick preset. */
@@ -107,6 +132,10 @@ object Recap {
         appendLine("*RINGKASAN*")
         appendLine("Total: ${formatRupiah(r.total)}")
         appendLine("Transaksi: ${r.count}")
+        if (r.cashOrders.isNotEmpty()) {
+            appendLine("QRIS (GoPay): ${formatRupiah(r.qris)} · ${r.payments.size} trx")
+            appendLine("Tunai (kasir): ${formatRupiah(r.tunai)} · ${r.cashOrders.size} order")
+        }
         if (r.days.isEmpty()) return@buildString
         appendLine()
         appendLine("*PER HARI*")
@@ -116,13 +145,18 @@ object Recap {
         appendLine("*DETAIL TRANSAKSI*")
         val numbers = dailyNumbers(r.payments, tz)
         val time = dateFormat("HH:mm:ss", tz)
-        for ((day, list) in r.payments.groupBy { startOfDay(it.time, tz) }) {
+        // GoPay payments keep their daily number (matches GoPay Merchant); cash orders show the
+        // receipt's order code. Newest first within each day.
+        val lines = r.payments.map { p ->
+            val amount = p.amount?.let(::formatRupiah) ?: "nominal tidak terbaca"
+            Triple(p.time, startOfDay(p.time, tz), "#${numbers[p.id]}  ${time.format(Date(p.time))}  $amount  ${paymentKind(p.title)}")
+        } + r.cashOrders.map { o ->
+            Triple(o.paidAt!!, startOfDay(o.paidAt, tz), "T  ${time.format(Date(o.paidAt))}  ${formatRupiah(o.total)}  Tunai ${PosLogic.orderCode(o, tz)}")
+        }
+        for ((day, list) in lines.sortedByDescending { it.first }.groupBy { it.second }) {
             appendLine()
             appendLine("${dayLabel(day, tz)} (${list.size} trx)")
-            for (p in list) {
-                val amount = p.amount?.let(::formatRupiah) ?: "nominal tidak terbaca"
-                appendLine("#${numbers[p.id]}  ${time.format(Date(p.time))}  $amount  ${paymentKind(p.title)}")
-            }
+            list.forEach { appendLine(it.third) }
         }
     }.trimEnd()
 

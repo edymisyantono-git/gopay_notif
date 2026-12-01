@@ -157,6 +157,37 @@ class RecapTest {
         assertTrue(detail, detail.indexOf("2 Des 2026") < detail.indexOf("1 Des 2026"))
     }
 
+    /** The real 1 Dec 2026 day: total must equal QRIS (GoPay) + Tunai (paid cash orders). */
+    @Test
+    fun totalIncludesCashOrdersAndQrisOrdersAreNotCountedTwice() {
+        fun gp(h: Int, m: Int, amount: Long, id: String) =
+            Payment(id = id, time = at(2026, 12, 1, h, m), amount = amount, merchant = "Urban Chickroll", title = "Pembayaran QRIS statis diterima", text = "", pkg = "x")
+        fun order(n: Int, method: PayMethod, status: OrderStatus, price: Long, paidAt: Long?, paymentId: String? = null) = Order(
+            id = "o$n", number = n, created = at(2026, 12, 1, 23, 30), lines = listOf(OrderLine("i$n", "Chickroll Hot Lava", price, 1)),
+            method = method, status = status, paidAt = paidAt, paymentId = paymentId,
+        )
+        val payments = listOf(gp(16, 28, 1_000, "a"), gp(20, 8, 1_200, "b"), gp(21, 1, 1_400, "c"), gp(23, 7, 1_000, "d"), gp(23, 36, 55_000, "e"))
+        val orders = listOf(
+            order(1, PayMethod.QRIS, OrderStatus.SELESAI, 55_000, at(2026, 12, 1, 23, 36), paymentId = "e"), // already in payments
+            order(2, PayMethod.TUNAI, OrderStatus.SELESAI, 25_000, at(2026, 12, 1, 23, 46)),
+            order(3, PayMethod.TUNAI, OrderStatus.SELESAI, 5_000, at(2026, 12, 1, 23, 45)),
+            order(4, PayMethod.QRIS, OrderStatus.BATAL, 50_000, null),
+            order(5, PayMethod.TUNAI, OrderStatus.MENUNGGU_TUNAI, 20_000, null), // not paid yet
+        )
+        val r = Recap.compute(payments, at(2026, 12, 1), at(2026, 12, 1), wib, orders)
+        assertEquals(59_600L, r.qris)
+        assertEquals(30_000L, r.tunai)
+        assertEquals(89_600L, r.total)
+        assertEquals(7, r.count)
+        assertEquals(listOf(DayTotal(at(2026, 12, 1), 7, 89_600)), r.days)
+        val text = Recap.shareText(r, tz = wib)
+        assertTrue(text, text.contains("Total: Rp 89.600"))
+        assertTrue(text, text.contains("QRIS (GoPay): Rp 59.600 · 5 trx"))
+        assertTrue(text, text.contains("Tunai (kasir): Rp 30.000 · 2 order"))
+        assertTrue(text, text.contains("T  23:46:00  Rp 25.000  Tunai 261201-002"))
+        assertTrue(text, text.contains("Sel, 1 Des 2026 (7 trx)"))
+    }
+
     @Test
     fun paymentKindFromTitle() {
         assertEquals("QRIS statis", Recap.paymentKind("Pembayaran QRIS statis diterima"))

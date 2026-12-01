@@ -280,6 +280,9 @@ private fun KioskHeader(shopName: String, onHold: () -> Unit) {
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
+        Spacer(Modifier.weight(1f))
+        // Staff can see the connection at a glance; customers only see a small dot.
+        ConnectionDot()
     }
 }
 

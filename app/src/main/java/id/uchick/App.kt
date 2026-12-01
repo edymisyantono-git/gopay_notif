@@ -18,6 +18,8 @@ class App : Application() {
         Pos.init(this)
         Announcer.init(this)
         NtfyClient.init(this)
+        NetStatus.init(this)
+        Forwarder.init(this) // resumes sending payments that were waiting (e.g. after an outage)
         Sync.init(this)
         // Channels exist from Android 8; older phones (e.g. Galaxy J2 Prime, Android 6) don't need one.
         if (Build.VERSION.SDK_INT >= 26) {

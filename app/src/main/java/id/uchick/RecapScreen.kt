@@ -60,8 +60,8 @@ fun RecapScreen(onClose: () -> Unit) {
     var lastDay by rememberSaveable { mutableLongStateOf(initial.second) }
     var preset by rememberSaveable { mutableStateOf<String?>(Recap.Preset.THIS_MONTH.name) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val recap = remember(payments, firstDay, lastDay) { Recap.compute(payments, firstDay, lastDay) }
     val orders by OrderStore.orders.collectAsState()
+    val recap = remember(payments, orders, firstDay, lastDay) { Recap.compute(payments, firstDay, lastDay, orders = orders) }
     val pos = remember(orders, recap) { PosLogic.summary(orders, recap.start, recap.endExclusive) }
 
     LazyColumn(
@@ -107,7 +107,7 @@ fun RecapScreen(onClose: () -> Unit) {
 
         item {
             Column {
-                Label("Total")
+                Label("Total pendapatan")
                 Text(
                     formatRupiah(recap.total),
                     style = TextStyle(
@@ -115,24 +115,26 @@ fun RecapScreen(onClose: () -> Unit) {
                         fontFeatureSettings = "tnum",
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
-                Stat("Transaksi", recap.count.toString(), Modifier.fillMaxWidth())
+                Text("${recap.count} transaksi", color = Palette.Fg, fontSize = 14.sp)
+                Spacer(Modifier.height(8.dp))
+                // Total = QRIS + Tunai, so the two boxes always add up to the number above.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Stat("QRIS (GoPay) · ${recap.payments.size} trx", formatRupiah(recap.qris), Modifier.weight(1f))
+                    Stat("Tunai (kasir) · ${recap.cashOrders.size} order", formatRupiah(recap.tunai), Modifier.weight(1f))
+                }
             }
         }
 
         if (pos.count > 0) {
             item {
                 Column {
-                    SectionLabel("Penjualan kasir (POS)", "${pos.count} order")
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Stat("Tunai", formatRupiah(pos.tunai), Modifier.weight(1f))
-                        Stat("QRIS", formatRupiah(pos.qris), Modifier.weight(1f))
-                    }
+                    SectionLabel("Pesanan kasir/kios", "${pos.count} order")
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "QRIS kasir sudah termasuk dalam total GoPay di atas; tunai belum.",
-                        color = Palette.Muted, fontSize = 11.sp,
+                        "Dari pesanan kasir: Tunai ${formatRupiah(pos.tunai)} + QRIS ${formatRupiah(pos.qris)}. " +
+                            "QRIS pesanan sudah termasuk di kotak QRIS (GoPay) di atas, jadi tidak dihitung dua kali. " +
+                            "Selisih QRIS (GoPay) dan QRIS pesanan = pembayaran QRIS tanpa pesanan kasir.",
+                        color = Palette.Muted, fontSize = 12.sp, lineHeight = 17.sp,
                     )
                 }
             }
