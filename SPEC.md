@@ -67,6 +67,30 @@ Diriset 2026-12-01 dari dokumentasi resmi:
   sebagai kontak**, variasikan teks (jam, nominal sudah membuatnya beda), jangan kirim beruntun;
   kalau banyak transaksi berdekatan, gabungkan jadi satu pesan ringkasan. Kalau muncul error 463/475,
   perlambat, jangan pairing ulang.
+
+### Arsitektur tahap 2 (dipilih)
+```
+HP kasir (toko) --Tailscale--> Raspberry Pi (rumah): WAHA --> grup WA owner, kasir, manager
+```
+- **Server: Raspberry Pi di rumah.** WAHA hanya butuh internet keluar, jadi lokasi bebas.
+  - Pi 4/5, RAM >= 2 GB, Raspberry Pi OS **64-bit**.
+  - Image `devlikeapro/waha:noweb-arm` (engine NOWEB). `:gows` hanya x86 menurut dokumentasi;
+    cek Docker Hub apakah sudah ada GOWS untuk ARM. Hindari `:arm` (Chromium, berat di Pi).
+  - NOWEB perlu Store diaktifkan untuk `GET /groups`; alternatif ambil ID grup dari webhook pesan masuk.
+  - Data di SSD USB / kartu SD berkualitas (kartu murah cepat aus). `restart: always`, UPS bila bisa.
+- **Koneksi: Tailscale** di Pi dan HP kasir. Aplikasi memanggil `http://<ip-tailscale-pi>:3000`.
+  - Tidak ada port router yang dibuka; jalan walau ISP rumah memakai CGNAT.
+  - HP kasir: aktifkan "VPN selalu aktif" untuk Tailscale dan matikan optimasi baterainya.
+  - Tailscale hanya merutekan lalu lintas ke Pi; internet dan GoPay Merchant tidak terpengaruh.
+  - Cadangan bila HP kasir sudah memakai VPN lain: Cloudflare Tunnel (butuh domain, API key wajib kuat).
+  - Hindari port forwarding.
+- **Antrean di aplikasi:**
+  - Simpan pesan yang gagal terkirim, kirim ulang dengan backoff saat Pi/internet kembali.
+  - Pesan lebih tua dari batas (mis. 3 jam) tidak dikirim satu per satu; gabungkan jadi satu ringkasan
+    ("5 pembayaran tertunda, total Rp ...") supaya grup tidak dibanjiri dan risiko blokir kecil.
+  - Transaksi berdekatan (mis. < 1 menit) digabung jadi satu pesan.
+  - Status pengiriman terlihat di log (terkirim / tertunda / gagal).
+- Pi mati = hanya pesan grup tertunda. Suara di HP kasir tidak pernah bergantung pada Pi.
 - Pengiriman harus asinkron dengan antrean (retry saat offline). Suara di HP kasir tidak boleh
   menunggu internet atau hasil pengiriman.
 - Kredensial (token gateway) jangan di-hardcode di APK. Simpan di pengaturan aplikasi, atau
