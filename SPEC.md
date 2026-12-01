@@ -47,6 +47,26 @@ Tidak masuk v1. Kerjakan setelah suara + log stabil dan lulus kriteria uji.
 - Gateway tidak resmi melanggar ketentuan WhatsApp: **pakai nomor khusus (bukan nomor utama)**
   yang dimasukkan ke grup. Nomor itu bisa diblokir sewaktu-waktu.
 - Cadangan kalau WA bermasalah: bot Telegram (resmi, gratis, mendukung grup).
+
+### Opsi utama: WAHA (self-host) - https://waha.devlike.pro
+Diriset 2026-12-01 dari dokumentasi resmi:
+- Gratis dan open source. Sejak versi 2026.6.1 semua fitur Plus (sesi tak terbatas, media, keamanan)
+  sudah masuk Core. Image: `devlikeapro/waha` (tidak perlu image Plus lagi).
+- Engine ringan tanpa browser: **GOWS** (Go) atau NOWEB. Set `WHATSAPP_DEFAULT_ENGINE=GOWS`, image `:gows`.
+  Kebutuhan RAM/CPU tidak disebut di dokumentasi; cek sendiri di server.
+- Jalankan dengan docker compose, port 3000, `restart: always`, volume `./.sessions:/app/.sessions`
+  agar sesi tidak hilang. Dashboard `/dashboard`, Swagger `/`.
+- Tautkan nomor khusus: dashboard, start sesi `default`, scan QR dari WhatsApp > Perangkat tertaut.
+- Cari ID grup: `GET /api/default/groups` (format `...@g.us`).
+- Kirim: `POST /api/sendText`, header `X-Api-Key`, body
+  `{"session":"default","chatId":"<id>@g.us","text":"Pembayaran QRIS Rp 7.000 ..."}`.
+- Keamanan: set `WAHA_API_KEY` (format `sha512:` disarankan) dan password dashboard. Jangan buka ke
+  internet tanpa HTTPS (reverse proxy Nginx/Caddy) + firewall. Untuk APK pakai kunci terbatas
+  dari Keys API (`POST /api/keys`, khusus sesi + izin send), bukan admin key.
+- Risiko blokir (tetap tidak resmi). Mengurangi risiko: owner/kasir/manager **simpan nomor bot
+  sebagai kontak**, variasikan teks (jam, nominal sudah membuatnya beda), jangan kirim beruntun;
+  kalau banyak transaksi berdekatan, gabungkan jadi satu pesan ringkasan. Kalau muncul error 463/475,
+  perlambat, jangan pairing ulang.
 - Pengiriman harus asinkron dengan antrean (retry saat offline). Suara di HP kasir tidak boleh
   menunggu internet atau hasil pengiriman.
 - Kredensial (token gateway) jangan di-hardcode di APK. Simpan di pengaturan aplikasi, atau
