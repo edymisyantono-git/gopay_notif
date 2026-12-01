@@ -37,6 +37,23 @@ Status: belum dibuat. Hanya spesifikasi. Dilanjutkan di laptop pribadi.
   supaya mode senyap/getar tidak membisukan suara. Volume media harus tetap naik.
 - Cek ketersediaan suara TTS Indonesia. Kalau tidak ada, arahkan install data suara Google TTS.
 
+## Tahap 2: kirim ke grup WhatsApp (owner, kasir, manager)
+Tidak masuk v1. Kerjakan setelah suara + log stabil dan lulus kriteria uji.
+- Alur: aplikasi mengirim pesan lewat HTTPS ke gateway WA, gateway meneruskan ke grup.
+  Contoh pesan: `Pembayaran QRIS Rp 7.000 di Urban Chickroll, 13:05`.
+- WhatsApp tidak punya jalur resmi yang mudah untuk kirim otomatis ke grup. Pilihan:
+  gateway tidak resmi (Fonnte, Wablas, dsb.), library self-host (Baileys/whatsapp-web.js),
+  atau WA Business API resmi (dukungan grup terbatas, belum diverifikasi kondisi terbarunya).
+- Gateway tidak resmi melanggar ketentuan WhatsApp: **pakai nomor khusus (bukan nomor utama)**
+  yang dimasukkan ke grup. Nomor itu bisa diblokir sewaktu-waktu.
+- Cadangan kalau WA bermasalah: bot Telegram (resmi, gratis, mendukung grup).
+- Pengiriman harus asinkron dengan antrean (retry saat offline). Suara di HP kasir tidak boleh
+  menunggu internet atau hasil pengiriman.
+- Kredensial (token gateway) jangan di-hardcode di APK. Simpan di pengaturan aplikasi, atau
+  lewat server perantara milik sendiri. Pakai token yang bisa dicabut.
+- Pengaturan di aplikasi: aktif/nonaktif, URL/token gateway, ID grup, format pesan, tombol tes kirim.
+- Privasi: nominal dan nama toko dikirim ke pihak ketiga. Putuskan dulu apakah bisa diterima.
+
 ## Suara saat layar terkunci
 Harus tetap berbunyi saat layar mati/terkunci. Listener dan TTS jalan di service, tidak butuh layar.
 - Inisialisasi TextToSpeech sejak service mulai, bukan saat notifikasi datang. Kalau TTS belum siap,
