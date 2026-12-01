@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GopaySuara"
+rootProject.name = "UChick"
 include(":app")

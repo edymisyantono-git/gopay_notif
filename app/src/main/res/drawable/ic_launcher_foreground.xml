@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UChick adaptive icon foreground: gold speaker with sound waves on a black disc with a gold ring.
+     Everything stays inside the 66dp safe zone (radius 33 around 54,54). Same geometry as
+     tools/make_icon.py, which renders the PNG icons for Android 6-7 launchers. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FF4E3F0C"
+        android:pathData="M54,24a30,30 0,1 1,0 60a30,30 0,1 1,0 -60z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFF7931E" android:strokeWidth="2.5"
+        android:pathData="M54,24a30,30 0,1 1,0 60a30,30 0,1 1,0 -60z" />
+    <path android:fillColor="#FFFFD43B"
+        android:pathData="M37,48H44L53,40V68L44,60H37Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFD43B" android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M58,49A7,7 0,0 1,58 59M62,44A13,13 0,0 1,62 64M66,39A19,19 0,0 1,66 69" />
+</vector>

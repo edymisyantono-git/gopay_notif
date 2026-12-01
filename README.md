@@ -1,5 +1,7 @@
 # GopaySuara
 
+> Di HP aplikasi tampil dengan nama **UChick** (ID aplikasi `id.uchick`).
+
 Aplikasi Android untuk HP kasir: membaca notifikasi **GoPay Merchant**, mengucapkan nominalnya
 ("Pembayaran diterima, tujuh ribu rupiah. Terima kasih."), dan menyimpan log transaksi.
 
@@ -50,7 +52,7 @@ Saat ini aplikasi menerima notifikasi dari aplikasi mana pun yang judulnya cocok
 
 ## Struktur kode
 
-`app/src/main/java/id/gopaysuara/`
+`app/src/main/java/id/uchick/`
 
 | File | Isi |
 |---|---|
@@ -58,13 +60,27 @@ Saat ini aplikasi menerima notifikasi dari aplikasi mana pun yang judulnya cocok
 | `PaymentParser.kt` | Kenali judul notifikasi, ambil nominal dan nama toko; susun kalimat ucapan |
 | `PaymentListenerService.kt` | `NotificationListenerService`: filter, dedup, simpan log, ucapkan |
 | `Announcer.kt` | TextToSpeech `id-ID` di stream media, antrean sebelum mesin siap, ulangi 2x |
-| `PaymentLog.kt` | Riwayat (maks. 500 disimpan, 50 ditampilkan) di file JSON, total hari ini |
+| `PaymentLog.kt` | Riwayat (disimpan ±400 hari, maks. 20.000; 50 ditampilkan) di file JSON, total hari ini |
+| `Recap.kt`, `RecapScreen.kt` | Rekap per rentang tanggal (preset + kalender), rincian per hari, tombol Bagikan |
 | `Prefs.kt` | Pengaturan: sebut nama toko, ulangi 2 kali |
 | `Ui.kt` | Layar utama (Compose) dengan palet merah/emas/hitam dari mockup |
 | `SetupScreen.kt` | Layar persiapan HP kasir dan pengaturan suara |
 | `App.kt`, `MainActivity.kt` | Inisialisasi dan activity |
+| `Menu.kt`, `MenuScreen.kt` | POS: daftar menu (kategori + item, harga, aktif/nonaktif) di `menu.json`, layar Atur menu |
+| `Orders.kt` | POS: model pesanan + aturan murni (cocokkan QRIS, nomor antrian harian, ringkasan Tunai/QRIS) |
+| `OrderStore.kt`, `Pos.kt` | POS: simpan pesanan di `orders.json`, keranjang, aksi bayar/lunas/batal/status |
+| `PosScreen.kt`, `QueueScreen.kt`, `PosUi.kt` | POS: layar Kasir (pesan, bayar, struk) dan Antrian (Antri, Diproses, Siap, Selesai) |
+| `Receipt.kt`, `EscPos.kt` | Tata letak struk 58/80 mm (ASCII, kolom kiri/kanan) dan byte ESC/POS |
+| `BtPrinter.kt`, `PrinterSettings.kt` | Printer thermal Bluetooth (SPP), pengaturan POS, bagian "Printer struk" di pengaturan |
+| `Sync.kt`, `SyncCore.kt`, `MiniJson.kt`, `SyncUi.kt` | Database toko di Pi (`pi/sync/`): HP kasir kirim pembayaran/pesanan, menu dikunci versi, HP owner/manager tarik data; protokol & logika murni diuji di `SyncProtocolTest`/`SyncLogicTest` |
 
-Unit test: `app/src/test/java/id/gopaysuara/`.
+| `Kiosk.kt`, `KioskScreen.kt` | Mode pelanggan (kios): aturan murni (tahap, layar diam / "Masih di sini?", hitung mundur QR, PIN kasir 4 angka, batas salah PIN) dan layar pelanggan (sambutan, menu, bayar QRIS / tunai di kasir); keluar = tekan lama 2 detik nama toko + PIN kasir |
+| `Qris.kt` | QRIS statis -> dinamis dengan nominal (TLV EMVCo, tag 54 sebelum 58, CRC16-CCITT-FALSE), validasi untuk pengaturan |
+| `QrCode.kt`, `QrView.kt` | Encoder QR Code Model 2 tanpa library (byte mode, level M, versi 1-20, Reed-Solomon, 8 mask) dan gambar Compose Canvas |
+
+Unit test: `app/src/test/java/id/uchick/`. `QrCodeTest` juga menulis PNG ke `app/build/qr-test/` (plus teks harapan `.txt`) untuk diuji baca dengan pembaca QR lain (mis. OpenCV).
+
+Status pesanan baru `MENUNGGU_TUNAI` ("Menunggu bayar tunai"): pesanan dari layar pelanggan yang dibayar tunai di kasir. Versi aplikasi lama membacanya sebagai "Selesai", jadi perbarui juga aplikasi di HP owner.
 
 ## Catatan teknis
 
@@ -75,5 +91,5 @@ Unit test: `app/src/test/java/id/gopaysuara/`.
   Kalau sistem menolak, listener tetap jalan; cek Logcat bila perlu.
 - Dedup memakai kunci notifikasi + waktu notifikasi + teks. Perlu dicek di HP asli bahwa satu
   pembayaran diucapkan tepat sekali (kriteria uji no. 6).
-- Ikon aplikasi sementara memakai ikon bawaan Android. Ganti di Android Studio
-  (**New > Image Asset**) bila sempat.
+- Ikon aplikasi: adaptive icon (vektor) untuk Android 8+, PNG untuk Android 6-7 dibuat oleh
+  `python -I tools/make_icon.py`.

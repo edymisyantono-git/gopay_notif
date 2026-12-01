@@ -1,0 +1,16 @@
+# ntfy server for GopaySuara (https://docs.ntfy.sh/config/).
+# Messages are end-to-end encrypted by the app; this server only relays ciphertext.
+behind-proxy: true
+cache-file: /var/lib/ntfy/cache.db
+cache-duration: 12h
+
+# Nobody may use this server except GopaySuara topics (topic names are long and secret).
+# After the first start, allow them once:
+#   docker exec ntfy ntfy access everyone 'gopaysuara-*' rw
+auth-file: /var/lib/ntfy/user.db
+auth-default-access: deny-all
+
+# No attachments, no web app: it is only a relay.
+web-root: disable
+enable-signup: false
+enable-login: false

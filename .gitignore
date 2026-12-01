@@ -13,6 +13,20 @@
 *.keystore
 *.jks
 
+# Raw voice recordings; the trimmed clips in res/raw are what the app uses
+tools/voice_src/
+
 # WAHA secrets and WhatsApp session on the Pi
 pi/.env
+pi/waha.env
 pi/sessions/
+pi/waha/
+pi/ntfy/data/
+pi/wa-bridge/bridge.env
+pi/wa-bridge/bridge-state.json
+
+# Local data backups from phones (payments, orders, pairing code)
+backup/
+
+# Python bytecode
+__pycache__/

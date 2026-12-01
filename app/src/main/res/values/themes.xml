@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.GopaySuara" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF0A0A0A</item>
-        <item name="android:statusBarColor">#FF0A0A0A</item>
-        <item name="android:navigationBarColor">#FF0A0A0A</item>
+    <!-- Matches Palette in Ui.kt: dark red at the top, dark olive at the bottom. -->
+    <style name="Theme.UChick" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF140906</item>
+        <item name="android:statusBarColor">#FF8B0D0D</item>
+        <item name="android:navigationBarColor">#FF221B07</item>
     </style>
 </resources>

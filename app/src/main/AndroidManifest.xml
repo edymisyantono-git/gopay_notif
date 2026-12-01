@@ -5,6 +5,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Remote speaker over ntfy.sh (see Relay.kt). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- POS: Bluetooth thermal receipt printer (classic SPP, already paired in phone settings). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
     <!-- Android 11+: required to see the installed text-to-speech engines. -->
     <queries>
@@ -16,9 +25,10 @@
     <application
         android:name=".App"
         android:allowBackup="false"
-        android:icon="@android:drawable/ic_lock_silent_mode_off"
-        android:label="GopaySuara"
-        android:theme="@style/Theme.GopaySuara">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="UChick"
+        android:theme="@style/Theme.UChick">
 
         <activity
             android:name=".MainActivity"
@@ -35,7 +45,7 @@
             android:name=".PaymentListenerService"
             android:exported="false"
             android:foregroundServiceType="specialUse"
-            android:label="GopaySuara"
+            android:label="UChick"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -44,5 +54,24 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Announces incoming GoPay Merchant payment notifications by voice" />
         </service>
+
+        <!-- Speaker phone: listens to the paired ntfy topic and speaks forwarded payments. -->
+        <service
+            android:name=".SpeakerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Speaks payments forwarded from the cashier phone that runs GoPay Merchant" />
+        </service>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

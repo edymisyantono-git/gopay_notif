@@ -1,0 +1,15 @@
+[Unit]
+Description=UChick WhatsApp bridge (ntfy -> WAHA group)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=admin
+WorkingDirectory=/home/admin/gopaysuara/wa-bridge
+EnvironmentFile=/home/admin/gopaysuara/wa-bridge/bridge.env
+ExecStart=/usr/bin/python3 /home/admin/gopaysuara/wa-bridge/bridge.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

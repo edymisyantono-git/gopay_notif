@@ -1,0 +1,17 @@
+[Unit]
+Description=UChick shop database (sync for cashier and owner phones)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=admin
+WorkingDirectory=/home/admin/gopaysuara/sync
+EnvironmentFile=/home/admin/gopaysuara/sync/sync.env
+ExecStart=/usr/bin/python3 -I /home/admin/gopaysuara/sync/sync_server.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "id.gopaysuara"
+    namespace = "id.uchick"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "id.gopaysuara"
-        minSdk = 26
+        applicationId = "id.uchick"
+        minSdk = 23
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
@@ -34,7 +34,7 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2024.09.02"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
