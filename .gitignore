@@ -12,3 +12,7 @@
 *.aab
 *.keystore
 *.jks
+
+# WAHA secrets and WhatsApp session on the Pi
+pi/.env
+pi/sessions/
